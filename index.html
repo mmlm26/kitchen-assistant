@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Malu’s Kitchen Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --forest: #193829;
+      --forest-hover: #12291E;
+      --forest-soft: #EBF1EE;
+      --maroon: #6B1D2B;
+      --maroon-hover: #531520;
+      --maroon-soft: #F7ECEE;
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --text-main: #1C1C1A;
+      --text-muted: #6A6863;
+      --border: #E6E2DA;
+      --shadow-sm: 0 2px 8px rgba(25, 56, 41, 0.04);
+      --shadow-md: 0 10px 30px rgba(25, 56, 41, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Proxima Nova', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 36px;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--forest);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .date-corner {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .date-day {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--maroon);
+    }
+
+    .date-full {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Prep Banner */
+    .prep-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .prep-bar strong {
+      color: var(--forest);
+      font-weight: 600;
+    }
+
+    .icon-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--forest);
+      color: var(--forest);
+    }
+
+    .btn-pill.add-btn {
+      background: var(--forest-soft);
+      border-color: transparent;
+      color: var(--forest);
+    }
+
+    /* Meal Cards */
+    .meals-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .meal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .meal-card.lunch-card {
+      border-left: 4px solid var(--forest);
+    }
+
+    .meal-card.dinner-card {
+      border-left: 4px solid var(--maroon);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .meal-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .lunch-card .meal-tag {
+      background: var(--forest-soft);
+      color: var(--forest);
+    }
+
+    .dinner-card .meal-tag {
+      background: var(--maroon-soft);
+      color: var(--maroon);
+    }
+
+    .btn-reroll {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lunch-card .btn-reroll:hover,
+    .lunch-card .btn-reroll:active {
+      border-color: var(--forest);
+      color: var(--forest);
+      background: var(--forest-soft);
+    }
+
+    .dinner-card .btn-reroll:hover,
+    .dinner-card .btn-reroll:active {
+      border-color: var(--maroon);
+      color: var(--maroon);
+      background: var(--maroon-soft);
+    }
+
+    .dish-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      margin: 4px 0 8px;
+      min-height: 2.1rem;
+    }
+
+    .dish-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cooldown-note {
+      color: var(--maroon);
+      font-weight: 500;
+    }
+
+    /* Primary CTA */
+    .cta-section {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--forest);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(25, 56, 41, 0.18);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--forest-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .helper-hint {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Modal Backdrop */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 18, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    /* Made It Today Modal */
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .check-item.selected {
+      border-color: var(--forest);
+      background: var(--forest-soft);
+    }
+
+    .check-item.selected.dinner-opt {
+      border-color: var(--maroon);
+      background: var(--maroon-soft);
+    }
+
+    .check-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .check-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .check-dish {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: #fff;
+      background: #fff;
+      transition: all 0.15s ease;
+    }
+
+    .check-item.selected .check-box {
+      background: var(--forest);
+      border-color: var(--forest);
+    }
+
+    .check-item.selected.dinner-opt .check-box {
+      background: var(--maroon);
+      border-color: var(--maroon);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* Slide-over / Bottom Drawer for Manage Menu & Quick Add */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 18, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 110;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+      animation: slideLeft 0.2s ease-out;
+    }
+
+    @keyframes slideLeft {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .drawer-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--forest);
+    }
+
+    .btn-close {
+      background: var(--bg);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Add Form inside Drawer */
+    .add-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .add-box label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--forest);
+    }
+
+    .add-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #fff;
+      outline: none;
+    }
+
+    .add-input:focus {
+      border-color: var(--forest);
+    }
+
+    .target-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .target-pill {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .target-pill.active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: #fff;
+    }
+
+    .btn-add-submit {
+      background: var(--maroon);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-add-submit:hover {
+      background: var(--maroon-hover);
+    }
+
+    /* Menu Tabs & List */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 8px 4px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn.active {
+      color: var(--forest);
+      border-bottom-color: var(--forest);
+    }
+
+    .menu-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .menu-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .menu-row-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .cooldown-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: var(--maroon);
+      background: var(--maroon-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+      width: fit-content;
+      font-weight: 600;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-tiny {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .btn-tiny:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    .btn-tiny.del:hover {
+      color: var(--maroon);
+      border-color: var(--maroon);
+      background: var(--maroon-soft);
+    }
+
+    .drawer-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .link-reset {
+      background: none;
+      border: none;
+      color: var(--maroon);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--forest);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Header with Title & Current Day/Date in Corner -->
+    <header>
+      <div class="brand">
+        <h1>Malu’s Kitchen Assistant</h1>
+        <p>Tomorrow’s meal prep, sorted.</p>
+      </div>
+      <div class="date-corner">
+        <div class="date-day" id="todayDay">—</div>
+        <div class="date-full" id="todayDate">—</div>
+      </div>
+    </header>
+
+    <!-- Context Bar & Quick Actions -->
+    <div class="prep-bar">
+      <span>Plan for <strong id="tomorrowLabel">Tomorrow</strong></span>
+      <div class="icon-actions">
+        <button class="btn-pill add-btn" id="openAddBtn" title="Add a new dish">+ Add</button>
+        <button class="btn-pill" id="openMenuBtn">Manage Menu</button>
+      </div>
+    </div>
+
+    <!-- Main Lunch & Dinner Suggestion Cards -->
+    <main class="meals-grid">
+      <section class="meal-card lunch-card">
+        <div class="card-top">
+          <span class="meal-tag">Lunch</span>
+          <button class="btn-reroll" id="rerollLunchBtn" aria-label="Change Lunch Option">↻ Change Lunch</button>
+        </div>
+        <div class="dish-name" id="lunchDisplay">—</div>
+        <div class="dish-meta">
+          <span id="lunchAvailText">Ready to prep</span>
+          <span class="cooldown-note" id="lunchCooldownNote"></span>
+        </div>
+      </section>
+
+      <section class="meal-card dinner-card">
+        <div class="card-top">
+          <span class="meal-tag">Dinner</span>
+          <button class="btn-reroll" id="rerollDinnerBtn" aria-label="Change Dinner Option">↻ Change Dinner</button>
+        </div>
+        <div class="dish-name" id="dinnerDisplay">—</div>
+        <div class="dish-meta">
+          <span id="dinnerAvailText">Ready to prep</span>
+          <span class="cooldown-note" id="dinnerCooldownNote"></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Primary Randomiser CTA -->
+    <div class="cta-section">
+      <button class="btn-primary" id="mainRandomBtn">Tell me what to cook tomorrow</button>
+      <p class="helper-hint">Dishes marked as made stay off the menu for 10 days.</p>
+    </div>
+  </div>
+
+  <!-- Button 3 Modal: Did we make it today? -->
+  <div class="backdrop" id="madeModalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Did you make these today?</h2>
+      <p>Select what was cooked so we don’t repeat it for the next 10 days.</p>
+
+      <div class="check-list">
+        <div class="check-item" id="checkLunchItem" role="checkbox" aria-checked="false" tabindex="0">
+          <div class="check-info">
+            <span class="check-label">Lunch</span>
+            <span class="check-dish" id="modalLunchName">—</span>
+          </div>
+          <div class="check-box">✓</div>
+        </div>
+
+        <div class="check-item dinner-opt" id="checkDinnerItem" role="checkbox" aria-checked="false" tabindex="0">
+          <div class="check-info">
+            <span class="check-label">Dinner</span>
+            <span class="check-dish" id="modalDinnerName">—</span>
+          </div>
+          <div class="check-box">✓</div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-primary" id="confirmAndPickBtn">Save & Pick Tomorrow’s Meals</button>
+        <button class="btn-secondary" id="skipAndPickBtn">Made Neither — Just Pick New</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Menu & "+" Add Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Manage Menu">
+      <div class="drawer-header">
+        <h2>Kitchen Menu</h2>
+        <button class="btn-close" id="closeDrawerBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Add Dish Box -->
+        <div class="add-box">
+          <label for="newDishInput">+ Add a New Dish</label>
+          <input type="text" id="newDishInput" class="add-input" placeholder="e.g., Paneer Bhurji, Dal Khichdi..." />
+          <div class="target-pills" id="targetPills">
+            <button type="button" class="target-pill active" data-target="lunch">Lunch</button>
+            <button type="button" class="target-pill" data-target="dinner">Dinner</button>
+            <button type="button" class="target-pill" data-target="both">Both</button>
+          </div>
+          <button type="button" class="btn-add-submit" id="addDishSubmitBtn">Add to Menu</button>
+        </div>
+
+        <!-- Category Tabs -->
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="lunch">Lunch (<span id="lunchCount">0</span>)</button>
+          <button class="tab-btn" data-tab="dinner">Dinner (<span id="dinnerCount">0</span>)</button>
+        </div>
+
+        <!-- Dish List -->
+        <ul class="menu-list" id="menuList"></ul>
+      </div>
+
+      <div class="drawer-footer">
+        <span>Saved on this device</span>
+        <button class="link-reset" id="resetDefaultsBtn">Reset Default List</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'malu_kitchen_assistant_v1';
+    const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+
+    const DEFAULT_LUNCH = [
+      'Bhindi',
+      'Turai',
+      'Mattar Paneer',
+      'Tinda',
+      'Aloo Gawar',
+      'Chawla Beans',
+      'Mogar',
+      'Aloo Capsicum',
+      'Gobi',
+      'Green Chana',
+      'Lawki',
+      'Aloo Gobi Mattar'
+    ];
+
+    const DEFAULT_DINNER = [
+      'Aloo Paratha',
+      'Mini Uttapam',
+      'Kadi Pulav',
+      'Roti / Sabji',
+      'Kadi Khicdi',
+      'Dosa',
+      'Methi Paratha',
+      'Soup with Bread Sticks',
+      'Palak Paratha',
+      'Pasta with Home Made Sauce',
+      'Outside Food',
+      'Vegetable Toasted Sandwich',
+      'Homemade Pizza',
+      'Bhel'
+    ];
+
+    // State
+    let state = {
+      lunch: [],
+      dinner: [],
+      history: {}, // { "dish name lowercase": timestampMs }
+      currentLunch: '',
+      currentDinner: ''
+    };
+
+    let activeTab = 'lunch';
+    let addTarget = 'lunch';
+    let madeLunchChecked = false;
+    let madeDinnerChecked = false;
+
+    // Initialize Date Corner
+    function renderDates() {
+      const now = new Date();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+
+      const dayFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'long' });
+      const dateFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const tmrwFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+
+      document.getElementById('todayDay').textContent = dayFmt.format(now);
+      document.getElementById('todayDate').textContent = dateFmt.format(now);
+      document.getElementById('tomorrowLabel').textContent = tmrwFmt.format(tomorrow);
+    }
+
+    // Load & Save
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.lunch = Array.isArray(parsed.lunch) && parsed.lunch.length ? parsed.lunch : [...DEFAULT_LUNCH];
+          state.dinner = Array.isArray(parsed.dinner) && parsed.dinner.length ? parsed.dinner : [...DEFAULT_DINNER];
+          state.history = parsed.history || {};
+          state.currentLunch = parsed.currentLunch || '';
+          state.currentDinner = parsed.currentDinner || '';
+        } else {
+          state.lunch = [...DEFAULT_LUNCH];
+          state.dinner = [...DEFAULT_DINNER];
+        }
+      } catch (e) {
+        state.lunch = [...DEFAULT_LUNCH];
+        state.dinner = [...DEFAULT_DINNER];
+      }
+
+      // Clean expired history entries (> 10 days)
+      const now = Date.now();
+      Object.keys(state.history).forEach(key => {
+        if (now - state.history[key] >= TEN_DAYS_MS) {
+          delete state.history[key];
+        }
+      });
+
+      if (!state.currentLunch || !state.lunch.includes(state.currentLunch)) {
+        state.currentLunch = pickRandomDish(state.lunch, '');
+      }
+      if (!state.currentDinner || !state.dinner.includes(state.currentDinner)) {
+        state.currentDinner = pickRandomDish(state.dinner, '');
+      }
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Fallback if storage is restricted
+      }
+    }
+
+    function normalizeKey(name) {
+      return name.trim().toLowerCase();
+    }
+
+    function getCooldownDaysLeft(dishName) {
+      const ts = state.history[normalizeKey(dishName)];
+      if (!ts) return 0;
+      const elapsed = Date.now() - ts;
+      if (elapsed >= TEN_DAYS_MS) return 0;
+      return Math.ceil((TEN_DAYS_MS - elapsed) / (24 * 60 * 60 * 1000));
+    }
+
+    function pickRandomDish(list, excludeCurrent) {
+      if (!list || list.length === 0) return 'Add dishes in Menu';
+
+      // Filter out dishes on 10-day cooldown
+      let eligible = list.filter(item => getCooldownDaysLeft(item) === 0);
+
+      // Graceful fallback if all dishes were made in the last 10 days: pick least recently made
+      if (eligible.length === 0) {
+        const sorted = [...list].sort((a, b) => {
+          const tsA = state.history[normalizeKey(a)] || 0;
+          const tsB = state.history[normalizeKey(b)] || 0;
+          return tsA - tsB;
+        });
+        eligible = [sorted[0]];
+      }
+
+      // Avoid repeating the exact same card if multiple choices exist
+      const withoutCurrent = eligible.filter(item => item !== excludeCurrent);
+      const pool = withoutCurrent.length > 0 ? withoutCurrent : eligible;
+
+      const idx = Math.floor(Math.random() * pool.length);
+      return pool[idx];
+    }
+
+    function renderMainCards() {
+      document.getElementById('lunchDisplay').textContent = state.currentLunch;
+      document.getElementById('dinnerDisplay').textContent = state.currentDinner;
+
+      const lunchAvail = state.lunch.filter(d => getCooldownDaysLeft(d) === 0).length;
+      const lunchCooldown = state.lunch.length - lunchAvail;
+      document.getElementById('lunchAvailText').textContent = `${lunchAvail} of ${state.lunch.length} options ready`;
+      document.getElementById('lunchCooldownNote').textContent = lunchCooldown > 0 ? `${lunchCooldown} on 10-day break` : '';
+
+      const dinnerAvail = state.dinner.filter(d => getCooldownDaysLeft(d) === 0).length;
+      const dinnerCooldown = state.dinner.length - dinnerAvail;
+      document.getElementById('dinnerAvailText').textContent = `${dinnerAvail} of ${state.dinner.length} options ready`;
+      document.getElementById('dinnerCooldownNote').textContent = dinnerCooldown > 0 ? `${dinnerCooldown} on 10-day break` : '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Button 2: Reroll single meal
+    document.getElementById('rerollLunchBtn').addEventListener('click', () => {
+      state.currentLunch = pickRandomDish(state.lunch, state.currentLunch);
+      saveState();
+      renderMainCards();
+    });
+
+    document.getElementById('rerollDinnerBtn').addEventListener('click', () => {
+      state.currentDinner = pickRandomDish(state.dinner, state.currentDinner);
+      saveState();
+      renderMainCards();
+    });
+
+    // Button 1 & Button 3: Open "Did we make it today?" modal before randomising both
+    document.getElementById('mainRandomBtn').addEventListener('click', () => {
+      madeLunchChecked = false;
+      madeDinnerChecked = false;
+      document.getElementById('modalLunchName').textContent = state.currentLunch;
+      document.getElementById('modalDinnerName').textContent = state.currentDinner;
+      updateModalCheckboxes();
+      document.getElementById('madeModalBackdrop').classList.add('open');
+    });
+
+    function updateModalCheckboxes() {
+      const lEl = document.getElementById('checkLunchItem');
+      const dEl = document.getElementById('checkDinnerItem');
+      lEl.classList.toggle('selected', madeLunchChecked);
+      lEl.setAttribute('aria-checked', String(madeLunchChecked));
+      dEl.classList.toggle('selected', madeDinnerChecked);
+      dEl.setAttribute('aria-checked', String(madeDinnerChecked));
+    }
+
+    document.getElementById('checkLunchItem').addEventListener('click', () => {
+      madeLunchChecked = !madeLunchChecked;
+      updateModalCheckboxes();
+    });
+
+    document.getElementById('checkDinnerItem').addEventListener('click', () => {
+      madeDinnerChecked = !madeDinnerChecked;
+      updateModalCheckboxes();
+    });
+
+    function completeNewDayRoll(logMade) {
+      const now = Date.now();
+      let loggedNames = [];
+
+      if (logMade) {
+        if (madeLunchChecked && state.currentLunch) {
+          state.history[normalizeKey(state.currentLunch)] = now;
+          loggedNames.push(state.currentLunch);
+        }
+        if (madeDinnerChecked && state.currentDinner) {
+          state.history[normalizeKey(state.currentDinner)] = now;
+          loggedNames.push(state.currentDinner);
+        }
+      }
+
+      state.currentLunch = pickRandomDish(state.lunch, state.currentLunch);
+      state.currentDinner = pickRandomDish(state.dinner, state.currentDinner);
+      saveState();
+      renderMainCards();
+      document.getElementById('madeModalBackdrop').classList.remove('open');
+
+      if (loggedNames.length > 0) {
+        showToast(`Saved! ${loggedNames.join(' & ')} paused for 10 days.`);
+      } else {
+        showToast('Fresh menu picked for tomorrow!');
+      }
+    }
+
+    document.getElementById('confirmAndPickBtn').addEventListener('click', () => completeNewDayRoll(true));
+    document.getElementById('skipAndPickBtn').addEventListener('click', () => completeNewDayRoll(false));
+
+    document.getElementById('madeModalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'madeModalBackdrop') {
+        document.getElementById('madeModalBackdrop').classList.remove('open');
+      }
+    });
+
+    // Drawer Logic (+ Add & Manage Menu)
+    function openDrawer(focusInput = false) {
+      renderMenuDrawer();
+      document.getElementById('drawerBackdrop').classList.add('open');
+      if (focusInput) {
+        setTimeout(() => document.getElementById('newDishInput').focus(), 120);
+      }
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('open');
+      renderMainCards();
+    }
+
+    document.getElementById('openAddBtn').addEventListener('click', () => openDrawer(true));
+    document.getElementById('openMenuBtn').addEventListener('click', () => openDrawer(false));
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'drawerBackdrop') closeDrawer();
+    });
+
+    // Target pills (Lunch / Dinner / Both)
+    document.querySelectorAll('.target-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.target-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        addTarget = pill.dataset.target;
+      });
+    });
+
+    // Add new dish
+    function handleAddDish() {
+      const input = document.getElementById('newDishInput');
+      const rawName = input.value.trim();
+      if (!rawName) return;
+
+      let addedTo = [];
+      if (addTarget === 'lunch' || addTarget === 'both') {
+        if (!state.lunch.some(d => normalizeKey(d) === normalizeKey(rawName))) {
+          state.lunch.unshift(rawName);
+          addedTo.push('Lunch');
+        }
+      }
+      if (addTarget === 'dinner' || addTarget === 'both') {
+        if (!state.dinner.some(d => normalizeKey(d) === normalizeKey(rawName))) {
+          state.dinner.unshift(rawName);
+          addedTo.push('Dinner');
+        }
+      }
+
+      input.value = '';
+      saveState();
+      if (addTarget === 'lunch' || addTarget === 'dinner') {
+        activeTab = addTarget;
+      }
+      renderMenuDrawer();
+      renderMainCards();
+
+      if (addedTo.length > 0) {
+        showToast(`Added "${rawName}" to ${addedTo.join(' & ')}`);
+      } else {
+        showToast(`"${rawName}" is already in the list`);
+      }
+    }
+
+    document.getElementById('addDishSubmitBtn').addEventListener('click', handleAddDish);
+    document.getElementById('newDishInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAddDish();
+    });
+
+    // Category tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        renderMenuDrawer();
+      });
+    });
+
+    function renderMenuDrawer() {
+      document.getElementById('lunchCount').textContent = state.lunch.length;
+      document.getElementById('dinnerCount').textContent = state.dinner.length;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === activeTab);
+      });
+
+      const listEl = document.getElementById('menuList');
+      listEl.innerHTML = '';
+      const items = activeTab === 'lunch' ? state.lunch : state.dinner;
+
+      items.forEach((dish, index) => {
+        const li = document.createElement('li');
+        li.className = 'menu-row';
+
+        const daysLeft = getCooldownDaysLeft(dish);
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'menu-row-info';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'menu-row-name';
+        nameSpan.textContent = dish;
+        infoDiv.appendChild(nameSpan);
+
+        if (daysLeft > 0) {
+          const badge = document.createElement('span');
+          badge.className = 'cooldown-badge';
+          badge.textContent = `Made recently • ${daysLeft}d left`;
+          infoDiv.appendChild(badge);
+        }
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'row-actions';
+
+        if (daysLeft > 0) {
+          const clearCdBtn = document.createElement('button');
+          clearCdBtn.className = 'btn-tiny';
+          clearCdBtn.textContent = 'Unpause';
+          clearCdBtn.title = 'Make available again immediately';
+          clearCdBtn.addEventListener('click', () => {
+            delete state.history[normalizeKey(dish)];
+            saveState();
+            renderMenuDrawer();
+            renderMainCards();
+            showToast(`${dish} is back in rotation`);
+          });
+          actionsDiv.appendChild(clearCdBtn);
+        }
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn-tiny';
+        editBtn.textContent = 'Edit';
+        editBtn.addEventListener('click', () => {
+          const updated = prompt('Edit dish name:', dish);
+          if (updated && updated.trim() && updated.trim() !== dish) {
+            const clean = updated.trim();
+            const oldKey = normalizeKey(dish);
+            const newKey = normalizeKey(clean);
+            if (state.history[oldKey]) {
+              state.history[newKey] = state.history[oldKey];
+              delete state.history[oldKey];
+            }
+            items[index] = clean;
+            if (activeTab === 'lunch' && state.currentLunch === dish) state.currentLunch = clean;
+            if (activeTab === 'dinner' && state.currentDinner === dish) state.currentDinner = clean;
+            saveState();
+            renderMenuDrawer();
+            renderMainCards();
+          }
+        });
+        actionsDiv.appendChild(editBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn-tiny del';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Remove dish';
+        delBtn.addEventListener('click', () => {
+          if (items.length <= 1) {
+            showToast('Keep at least 1 dish in the list');
+            return;
+          }
+          items.splice(index, 1);
+          if (activeTab === 'lunch' && state.currentLunch === dish) {
+            state.currentLunch = pickRandomDish(state.lunch, '');
+          }
+          if (activeTab === 'dinner' && state.currentDinner === dish) {
+            state.currentDinner = pickRandomDish(state.dinner, '');
+          }
+          saveState();
+          renderMenuDrawer();
+          renderMainCards();
+        });
+        actionsDiv.appendChild(delBtn);
+
+        li.appendChild(infoDiv);
+        li.appendChild(actionsDiv);
+        listEl.appendChild(li);
+      });
+    }
+
+    document.getElementById('resetDefaultsBtn').addEventListener('click', () => {
+      if (confirm('Restore the original Lunch & Dinner lists and clear the 10-day history?')) {
+        state.lunch = [...DEFAULT_LUNCH];
+        state.dinner = [...DEFAULT_DINNER];
+        state.history = {};
+        state.currentLunch = pickRandomDish(state.lunch, '');
+        state.currentDinner = pickRandomDish(state.dinner, '');
+        saveState();
+        renderMenuDrawer();
+        renderMainCards();
+        showToast('Default menu restored');
+      }
+    });
+
+    // Boot
+    renderDates();
+    loadState();
+    renderMainCards();
+  </script>
+</body>
+</html>
